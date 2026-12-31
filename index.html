@@ -105,7 +105,7 @@ nav a { font-size: 26px; position: relative; }
          onkeydown="if (event.key == 'Enter') search()">
   <button onclick="search()" aria-label="ابحث">🔍</button>
 </div>
-  <p>
+  <p class="cats">
     <button onclick="filterCat('الكل')">الكل</button>
     <button onclick="filterCat('فلسفة')">فلسفة</button>
     <button onclick="filterCat('روايات')">روايات</button>
@@ -144,10 +144,10 @@ nav a { font-size: 26px; position: relative; }
 </div>
         <script>
           function openPage(id) {
-  document.getElementById("booksPage").style.display = "none";
-  document.getElementById("cartPage").style.display = "none";
-  document.getElementById("homePage").style.display = "none";
-  document.getElementById(id).style.display = "";
+  for (let page of ["homePage", "booksPage", "cartPage"]) {
+    document.getElementById(page).style.display = page == id ? "" : "none";
+  }
+  window.scrollTo(0, 0);
 }
             let items = JSON.parse(localStorage.getItem("cart")) || [];
 
@@ -199,6 +199,7 @@ function search() {
     }
   }
 
+  document.querySelector(".cats").style.display = found == 0 ? "none" : "";
   document.getElementById("empty").style.display = found == 0 ? "" : "none";
 }
 function filterCat(cat) {
@@ -211,6 +212,7 @@ function filterCat(cat) {
   document.getElementById("empty").style.display = found == 0 ? "" : "none";
 }
 show();
+openPage("homePage")
         </script>
     </body>
 </html>
