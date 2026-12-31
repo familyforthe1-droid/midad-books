@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>مكتبة مداد المعرفة</title>
+        <style>
+            body { font-family: Arial; max-width: 400px; margin: auto; padding: 20px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: center; }
+    .card img { width: 100%; height: 180px; object-fit: contain; }
+    button { background: green; color: white; border: none; border-radius: 8px; padding: 10px; }body { font-family: Arial; max-width: 400px; margin: auto; padding: 20px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: center; }
+    .card img { width: 100%; height: 180px; object-fit: contain; }
+    button { background: green; color: white; border: none; border-radius: 8px; padding: 10px; }
+    input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+body { max-width: 900px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+nav {
+  position: sticky;
+  top: 0;
+  background: green;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+nav a { color: white; text-decoration: none; }
+#homePage { text-align: center; padding: 60px 10px; }
+#homePage a {
+  display: inline-block;
+  background: green;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+nav { margin-bottom: 16px; z-index: 1; }
+#homePage {
+  background: #eef7ee;
+  border-radius: 16px;
+}
+.features {
+  display: flex;
+  gap: 10px;
+  margin-top: 40px;
+}
+.features div {
+  flex: 1;
+  background: white;
+  padding: 16px 8px;
+  border-radius: 12px;
+  line-height: 2;
+}
+        </style>
+    </head>
+    <body>
+      <nav>
+  <a href="#home" onclick="openPage('homePage')">الرئيسية</a>
+  <a href="#books" onclick="openPage('booksPage')">الكتب</a>
+<a href="#basket" onclick="openPage('cartPage')">السلة (<span id="count">0</span>)</a>
+</nav>
+       <div id="homePage">
+  <h1>مكتبة مداد المعرفة</h1>
+  <p>كتب ثقافية تصلك بطلب عبر واتساب</p>
+  <a href="#books" onclick="openPage('booksPage')">تصفح الكتب</a>
+  <div class="features">
+  <div>📚<br>كتب مختارة</div>
+  <div>💬<br>اطلب بواتساب</div>
+  <div>🤝<br>الدفع بالاتفاق</div>
+</div>
+</div>
+        
+       <div id="booksPage" style="display: none;">
+  <input type="text" id="word" placeholder="ابحث عن كتاب..."
+         onkeydown="if (event.key == 'Enter') search()">
+  <button onclick="search()">ابحث</button>
+
+  <p>
+    <button onclick="filterCat('الكل')">الكل</button>
+    <button onclick="filterCat('فلسفة')">فلسفة</button>
+    <button onclick="filterCat('روايات')">روايات</button>
+    <button onclick="filterCat('تاريخ')">تاريخ</button>
+  </p>
+
+  <div class="grid" id="books">
+    <div class="card" data-cat="فلسفة">
+      <img src="book2.jpeg" alt="معنى الحياة">
+      <h3>معنى الحياة</h3>
+      <p>ألفرد أدلر</p>
+      <button onclick="add('معنى الحياة', 10000)">(10000 ج.س) أضف للسلة</button>
+    </div>
+    <div class="card" data-cat="فلسفة">
+      <img src="book1.jpeg" alt="هكذا تكلم زرادشت">
+      <h3>هكذا تكلم زرادشت</h3>
+      <p>فريدريش نيتشه</p>
+      <button onclick="add('هكذا تكلم زرادشت', 10000)">(10000 ج.س) أضف للسلة</button>
+    </div>
+    <div class="card" data-cat="فلسفة">
+      <img src="book3.jpeg" alt="عن الحرية">
+      <h3>عن الحرية</h3>
+      <p>جون ستيوارت ميل</p>
+      <button onclick="add('عن الحرية', 10000)">(10000 ج.س) أضف للسلة</button>
+    </div>
+  </div>
+
+  <p id="empty" style="display: none;">لا توجد</p>
+</div>
+
+<div id="cartPage" style="display: none;">
+  <h2 id="basket">السلة</h2>
+  <ul id="cart"></ul>
+  <p>المجموع: <b id="total">0</b> جنيه سوداني</p>
+  <button onclick="send()">أرسل الطلب</button>
+</div>
+        <script>
+          function openPage(id) {
+  document.getElementById("booksPage").style.display = "none";
+  document.getElementById("cartPage").style.display = "none";
+  document.getElementById("homePage").style.display = "none";
+  document.getElementById(id).style.display = "";
+}
+            let items = JSON.parse(localStorage.getItem("cart")) || [];
+
+function add(name, price) {
+  items.push({ name: name, price: price });
+  show();
+}
+
+function removeItem(i) {
+  items.splice(i, 1);
+  show();
+}
+
+function getTotal() {
+  let total = 0;
+  for (let item of items) total += item.price;
+  return total;
+}
+
+function show() {
+  let list = "";
+  for (let i = 0; i < items.length; i++) {
+    list += "<li>" + items[i].name +
+      " <button onclick='removeItem(" + i + ")'>حذف</button></li>";
+  }
+  document.getElementById("cart").innerHTML = list;
+  document.getElementById("total").textContent = getTotal();
+  document.getElementById("count").textContent = items.length;
+  localStorage.setItem("cart", JSON.stringify(items));
+}
+
+function send() {
+  if (items.length == 0) { alert("السلة فارغة"); return; }
+  let names = items.map(item => item.name).join("، ");
+  let message = "طلبي: " + names + "\nالمجموع: " + getTotal() + "جنيه سوداني ";
+  window.open("https://wa.me/23561353317?text=" + encodeURIComponent(message));
+}
+
+function search() {
+  let word = document.getElementById("word").value;
+  let found = 0;
+
+  for (let card of document.querySelectorAll(".card")) {
+    if (card.textContent.includes(word)) {
+      card.style.display = "";
+      found++;
+    } else {
+      card.style.display = "none";
+    }
+  }
+
+  document.getElementById("empty").style.display = found == 0 ? "" : "none";
+}
+function filterCat(cat) {
+  let found = 0;
+  for (let card of document.querySelectorAll(".card")) {
+    let match = cat == "الكل" || card.dataset.cat == cat;
+    card.style.display = match ? "" : "none";
+    if (match) found++;
+  }
+  document.getElementById("empty").style.display = found == 0 ? "" : "none";
+}
+show();
+        </script>
+    </body>
+</html>
